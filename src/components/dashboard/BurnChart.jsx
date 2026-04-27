@@ -40,47 +40,57 @@ export default function BurnChart({ state }) {
   };
 
   if (!data || data.length === 0) {
-    return <div style={{ height: 350, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>No projection data available</div>;
+    return <div style={{ height: 350, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(30, 30, 40, 0.5)', borderRadius: '12px' }} className="text-[var(--text-muted)]">No projection data available</div>;
   }
 
-  const accentColorHex = accentColor.startsWith('var') ? '#2563eb' : accentColor;
+  // Ensure we have valid hex color
+  let accentColorHex = '#2563eb'; // default blue
+  if (accentColor.includes('success')) {
+    accentColorHex = '#10b981'; // green
+  } else if (accentColor.includes('warning')) {
+    accentColorHex = '#f59e0b'; // amber
+  } else if (accentColor.includes('danger')) {
+    accentColorHex = '#ef4444'; // red
+  } else if (!accentColor.startsWith('var')) {
+    accentColorHex = accentColor;
+  }
 
   return (
-    <div className="w-full h-full pb-4">
+    <div className="w-full h-full pb-4 bg-gradient-to-b from-[rgba(15,23,42,0.3)] to-transparent rounded-xl p-4">
       <ResponsiveContainer width="100%" height={350}>
-        <AreaChart data={data} margin={{ top: 20, right: 30, left: 10, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 20, right: 30, left: 10, bottom: 20 }}>
           <defs>
             <linearGradient id="colorCash" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={accentColorHex} stopOpacity={0.6}/>
-              <stop offset="95%" stopColor={accentColorHex} stopOpacity={0.0}/>
+              <stop offset="5%" stopColor={accentColorHex} stopOpacity={0.7}/>
+              <stop offset="95%" stopColor={accentColorHex} stopOpacity={0.1}/>
             </linearGradient>
             <linearGradient id="colorPessimistic" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#dc2626" stopOpacity={0.3}/>
-              <stop offset="95%" stopColor="#dc2626" stopOpacity={0.0}/>
+              <stop offset="5%" stopColor="#ef4444" stopOpacity={0.5}/>
+              <stop offset="95%" stopColor="#ef4444" stopOpacity={0.05}/>
             </linearGradient>
             <linearGradient id="colorScenario" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#16a34a" stopOpacity={0.4}/>
-              <stop offset="95%" stopColor="#16a34a" stopOpacity={0.0}/>
+              <stop offset="5%" stopColor="#10b981" stopOpacity={0.6}/>
+              <stop offset="95%" stopColor="#10b981" stopOpacity={0.05}/>
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#222222" vertical={false} opacity={0.7} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} opacity={0.5} />
           <XAxis 
             dataKey="month" 
-            axisLine={{ stroke: '#222222' }}
+            axisLine={{ stroke: '#475569' }}
             tickLine={false}
-            tick={{ fill: '#888888', fontSize: 10, fontFamily: 'monospace' }}
-            dy={15}
+            tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'monospace', fontWeight: 500 }}
+            dy={10}
           />
           <YAxis 
-            axisLine={false}
+            axisLine={{ stroke: '#475569' }}
             tickLine={false}
-            tick={{ fill: '#888888', fontSize: 10, fontFamily: 'monospace' }}
+            tick={{ fill: '#94a3b8', fontSize: 11, fontFamily: 'monospace', fontWeight: 500 }}
             tickFormatter={(val) => `₹${formatNumber(val)}`}
-            width={80}
-            dx={-10}
+            width={90}
+            dx={-5}
           />
-          <Tooltip content={<CustomTooltip />} />
-          <ReferenceLine y={0} stroke="#444444" strokeDasharray="3 3" label={{ position: 'insideTopLeft', value: 'RUNWAY DEADLINE', fill: '#444444', fontSize: 10, fontFamily: 'monospace' }} />
+          <Tooltip content={<CustomTooltip />} cursor={{ stroke: accentColorHex, strokeWidth: 2, opacity: 0.5 }} />
+          <ReferenceLine y={0} stroke="#64748b" strokeDasharray="5 5" label={{ position: 'insideTopLeft', value: 'RUNWAY DEADLINE', fill: '#64748b', fontSize: 11, fontFamily: 'monospace', offset: 10 }} />
           
           <Area 
             type="monotone" 
@@ -89,12 +99,13 @@ export default function BurnChart({ state }) {
             strokeWidth={3}
             fillOpacity={1}
             fill="url(#colorCash)"
-            activeDot={{ r: 6, fill: '#000', stroke: accentColorHex, strokeWidth: 3 }} 
+            isAnimationActive={true}
+            activeDot={{ r: 8, fill: accentColorHex, stroke: '#ffffff', strokeWidth: 2 }} 
           />
           <Area 
             type="monotone" 
             dataKey="pessimistic" 
-            stroke="#dc2626" 
+            stroke="#ef4444" 
             strokeWidth={2}
             strokeDasharray="5 5"
             fillOpacity={1}
@@ -104,7 +115,7 @@ export default function BurnChart({ state }) {
             <Area 
               type="monotone" 
               dataKey="scenario" 
-              stroke="#16a34a" 
+              stroke="#10b981" 
               strokeWidth={2}
               strokeDasharray="5 5"
               fillOpacity={1}
